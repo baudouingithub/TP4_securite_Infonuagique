@@ -1,0 +1,178 @@
+{
+ "AWSTemplateFormatVersion": "2010-09-09",
+ "Description": "TP4 Q3.3b - S3 Bucket with Replication and CloudTrail logging",
+ "Outputs": {
+  "CloudTrailName": {
+   "Description": "CloudTrail Trail Name",
+   "Value": {
+    "Ref": "PolystudentCloudTrail"
+   }
+  },
+  "ReplicaS3Bucket": {
+   "Description": "Backup S3 Bucket",
+   "Value": {
+    "Ref": "ReplicaS3Bucket"
+   }
+  },
+  "S3Bucket": {
+   "Description": "Main S3 Bucket",
+   "Value": {
+    "Ref": "S3Bucket"
+   }
+  }
+ },
+ "Resources": {
+  "PolystudentCloudTrail": {
+   "DependsOn": "S3BucketPolicy",
+   "Properties": {
+    "EnableLogFileValidation": true,
+    "IncludeGlobalServiceEvents": true,
+    "IsLogging": true,
+    "IsMultiRegionTrail": false,
+    "S3BucketName": {
+     "Ref": "S3Bucket"
+    },
+    "S3KeyPrefix": "cloudtrail",
+    "TrailName": "polystudent-trail"
+   },
+   "Type": "AWS::CloudTrail::Trail"
+  },
+  "ReplicaS3Bucket": {
+   "DeletionPolicy": "Retain",
+   "Properties": {
+    "AccessControl": "Private",
+    "BucketEncryption": {
+     "ServerSideEncryptionConfiguration": [
+      {
+       "ServerSideEncryptionByDefault": {
+        "SSEAlgorithm": "AES256"
+       }
+      }
+     ]
+    },
+    "BucketName": "polystudents3-back-183079730127",
+    "PublicAccessBlockConfiguration": {
+     "BlockPublicAcls": true,
+     "BlockPublicPolicy": true,
+     "IgnorePublicAcls": true,
+     "RestrictPublicBuckets": true
+    },
+    "VersioningConfiguration": {
+     "Status": "Enabled"
+    }
+   },
+   "Type": "AWS::S3::Bucket"
+  },
+  "S3Bucket": {
+   "DeletionPolicy": "Retain",
+   "DependsOn": "ReplicaS3Bucket",
+   "Properties": {
+    "AccessControl": "Private",
+    "BucketEncryption": {
+     "ServerSideEncryptionConfiguration": [
+      {
+       "ServerSideEncryptionByDefault": {
+        "KMSMasterKeyID": "arn:aws:kms:us-east-1:183079730127:key/3e908952-a97e-4c41-a641-4e276e61223d",
+        "SSEAlgorithm": "aws:kms"
+       }
+      }
+     ]
+    },
+    "BucketName": "polystudents3-183079730127",
+    "PublicAccessBlockConfiguration": {
+     "BlockPublicAcls": true,
+     "BlockPublicPolicy": true,
+     "IgnorePublicAcls": true,
+     "RestrictPublicBuckets": true
+    },
+    "ReplicationConfiguration": {
+     "Role": "arn:aws:iam::183079730127:role/LabRole",
+     "Rules": [
+      {
+       "Destination": {
+        "Bucket": {
+         "Fn::GetAtt": [
+          "ReplicaS3Bucket",
+          "Arn"
+         ]
+        }
+       },
+       "Id": "ReplicateAllToReplicaBucket",
+       "Prefix": "",
+       "Status": "Enabled"
+      }
+     ]
+    },
+    "VersioningConfiguration": {
+     "Status": "Enabled"
+    }
+   },
+   "Type": "AWS::S3::Bucket"
+  },
+  "S3BucketPolicy": {
+   "Properties": {
+    "Bucket": {
+     "Ref": "S3Bucket"
+    },
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "s3:GetBucketAcl",
+       "Condition": {
+        "StringEquals": {
+         "aws:SourceArn": "arn:aws:cloudtrail:us-east-1:183079730127:trail/polystudent-trail"
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "cloudtrail.amazonaws.com"
+       },
+       "Resource": "arn:aws:s3:::polystudents3-183079730127",
+       "Sid": "AWSCloudTrailAclCheck"
+      },
+      {
+       "Action": "s3:PutObject",
+       "Condition": {
+        "StringEquals": {
+         "aws:SourceArn": "arn:aws:cloudtrail:us-east-1:183079730127:trail/polystudent-trail",
+         "s3:x-amz-acl": "bucket-owner-full-control"
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "cloudtrail.amazonaws.com"
+       },
+       "Resource": "arn:aws:s3:::polystudents3-183079730127/cloudtrail/AWSLogs/183079730127/*",
+       "Sid": "AWSCloudTrailWrite"
+      },
+      {
+       "Action": "s3:GetBucketAcl",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "delivery.logs.amazonaws.com"
+       },
+       "Resource": "arn:aws:s3:::polystudents3-183079730127",
+       "Sid": "AWSLogDeliveryAclCheck"
+      },
+      {
+       "Action": "s3:PutObject",
+       "Condition": {
+        "StringEquals": {
+         "s3:x-amz-acl": "bucket-owner-full-control"
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "delivery.logs.amazonaws.com"
+       },
+       "Resource": "arn:aws:s3:::polystudents3-183079730127/vpc-flow-logs/AWSLogs/183079730127/*",
+       "Sid": "AWSLogDeliveryWrite"
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   },
+   "Type": "AWS::S3::BucketPolicy"
+  }
+ }
+}

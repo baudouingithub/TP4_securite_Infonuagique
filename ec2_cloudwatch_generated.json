@@ -1,0 +1,312 @@
+{
+ "AWSTemplateFormatVersion": "2010-09-09",
+ "Description": "TP4 Q3.2 - 4 EC2 instances (2 Public, 2 Private) with LabRole and CloudWatch 1000 pkts/sec alarms",
+ "Outputs": {
+  "PrivateEC2AZ1Id": {
+   "Value": {
+    "Ref": "PrivateEC2AZ1"
+   }
+  },
+  "PrivateEC2AZ2Id": {
+   "Value": {
+    "Ref": "PrivateEC2AZ2"
+   }
+  },
+  "PublicEC2AZ1Id": {
+   "Value": {
+    "Ref": "PublicEC2AZ1"
+   }
+  },
+  "PublicEC2AZ2Id": {
+   "Value": {
+    "Ref": "PublicEC2AZ2"
+   }
+  }
+ },
+ "Resources": {
+  "PrivateEC2AZ1": {
+   "Properties": {
+    "AvailabilityZone": "us-east-1a",
+    "BlockDeviceMappings": [
+     {
+      "DeviceName": "/dev/sda1",
+      "Ebs": {
+       "DeleteOnTermination": true,
+       "VolumeSize": 20
+      }
+     }
+    ],
+    "IamInstanceProfile": "LabRole",
+    "ImageId": "ami-0a05aade45bada4cf",
+    "InstanceType": "t3.micro",
+    "KeyName": "polystudent-keypair",
+    "SecurityGroupIds": [
+     "sg-0f2bf60cfd9078d02"
+    ],
+    "SubnetId": "subnet-04fc66c0946653e31",
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "tp4-PrivateEC2AZ1"
+     }
+    ]
+   },
+   "Type": "AWS::EC2::Instance"
+  },
+  "PrivateEC2AZ1NetworkPacketsInAlarm": {
+   "Properties": {
+    "AlarmDescription": "Alert when NetworkPacketsIn exceeds 1000 packets/sec (60000/min) on PrivateEC2AZ1",
+    "ComparisonOperator": "GreaterThanThreshold",
+    "Dimensions": [
+     {
+      "Name": "InstanceId",
+      "Value": {
+       "Ref": "PrivateEC2AZ1"
+      }
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "NetworkPacketsIn",
+    "Namespace": "AWS/EC2",
+    "Period": 60,
+    "Statistic": "Sum",
+    "Threshold": 60000.0
+   },
+   "Type": "AWS::CloudWatch::Alarm"
+  },
+  "PrivateEC2AZ1NetworkPacketsOutAlarm": {
+   "Properties": {
+    "AlarmDescription": "Alert when NetworkPacketsOut exceeds 1000 packets/sec (60000/min) on PrivateEC2AZ1",
+    "ComparisonOperator": "GreaterThanThreshold",
+    "Dimensions": [
+     {
+      "Name": "InstanceId",
+      "Value": {
+       "Ref": "PrivateEC2AZ1"
+      }
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "NetworkPacketsOut",
+    "Namespace": "AWS/EC2",
+    "Period": 60,
+    "Statistic": "Sum",
+    "Threshold": 60000.0
+   },
+   "Type": "AWS::CloudWatch::Alarm"
+  },
+  "PrivateEC2AZ2": {
+   "Properties": {
+    "AvailabilityZone": "us-east-1b",
+    "BlockDeviceMappings": [
+     {
+      "DeviceName": "/dev/sda1",
+      "Ebs": {
+       "DeleteOnTermination": true,
+       "VolumeSize": 20
+      }
+     }
+    ],
+    "IamInstanceProfile": "LabRole",
+    "ImageId": "ami-0a05aade45bada4cf",
+    "InstanceType": "t3.micro",
+    "KeyName": "polystudent-keypair",
+    "SecurityGroupIds": [
+     "sg-0f2bf60cfd9078d02"
+    ],
+    "SubnetId": "subnet-0da7d7a1b733dcee8",
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "tp4-PrivateEC2AZ2"
+     }
+    ]
+   },
+   "Type": "AWS::EC2::Instance"
+  },
+  "PrivateEC2AZ2NetworkPacketsInAlarm": {
+   "Properties": {
+    "AlarmDescription": "Alert when NetworkPacketsIn exceeds 1000 packets/sec (60000/min) on PrivateEC2AZ2",
+    "ComparisonOperator": "GreaterThanThreshold",
+    "Dimensions": [
+     {
+      "Name": "InstanceId",
+      "Value": {
+       "Ref": "PrivateEC2AZ2"
+      }
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "NetworkPacketsIn",
+    "Namespace": "AWS/EC2",
+    "Period": 60,
+    "Statistic": "Sum",
+    "Threshold": 60000.0
+   },
+   "Type": "AWS::CloudWatch::Alarm"
+  },
+  "PrivateEC2AZ2NetworkPacketsOutAlarm": {
+   "Properties": {
+    "AlarmDescription": "Alert when NetworkPacketsOut exceeds 1000 packets/sec (60000/min) on PrivateEC2AZ2",
+    "ComparisonOperator": "GreaterThanThreshold",
+    "Dimensions": [
+     {
+      "Name": "InstanceId",
+      "Value": {
+       "Ref": "PrivateEC2AZ2"
+      }
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "NetworkPacketsOut",
+    "Namespace": "AWS/EC2",
+    "Period": 60,
+    "Statistic": "Sum",
+    "Threshold": 60000.0
+   },
+   "Type": "AWS::CloudWatch::Alarm"
+  },
+  "PublicEC2AZ1": {
+   "Properties": {
+    "AvailabilityZone": "us-east-1a",
+    "BlockDeviceMappings": [
+     {
+      "DeviceName": "/dev/sda1",
+      "Ebs": {
+       "DeleteOnTermination": true,
+       "VolumeSize": 20
+      }
+     }
+    ],
+    "IamInstanceProfile": "LabRole",
+    "ImageId": "ami-0a05aade45bada4cf",
+    "InstanceType": "t3.micro",
+    "KeyName": "polystudent-keypair",
+    "SecurityGroupIds": [
+     "sg-0f2bf60cfd9078d02"
+    ],
+    "SubnetId": "subnet-0215bd1eba87f9ccc",
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "tp4-PublicEC2AZ1"
+     }
+    ]
+   },
+   "Type": "AWS::EC2::Instance"
+  },
+  "PublicEC2AZ1NetworkPacketsInAlarm": {
+   "Properties": {
+    "AlarmDescription": "Alert when NetworkPacketsIn exceeds 1000 packets/sec (60000/min) on PublicEC2AZ1",
+    "ComparisonOperator": "GreaterThanThreshold",
+    "Dimensions": [
+     {
+      "Name": "InstanceId",
+      "Value": {
+       "Ref": "PublicEC2AZ1"
+      }
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "NetworkPacketsIn",
+    "Namespace": "AWS/EC2",
+    "Period": 60,
+    "Statistic": "Sum",
+    "Threshold": 60000.0
+   },
+   "Type": "AWS::CloudWatch::Alarm"
+  },
+  "PublicEC2AZ1NetworkPacketsOutAlarm": {
+   "Properties": {
+    "AlarmDescription": "Alert when NetworkPacketsOut exceeds 1000 packets/sec (60000/min) on PublicEC2AZ1",
+    "ComparisonOperator": "GreaterThanThreshold",
+    "Dimensions": [
+     {
+      "Name": "InstanceId",
+      "Value": {
+       "Ref": "PublicEC2AZ1"
+      }
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "NetworkPacketsOut",
+    "Namespace": "AWS/EC2",
+    "Period": 60,
+    "Statistic": "Sum",
+    "Threshold": 60000.0
+   },
+   "Type": "AWS::CloudWatch::Alarm"
+  },
+  "PublicEC2AZ2": {
+   "Properties": {
+    "AvailabilityZone": "us-east-1b",
+    "BlockDeviceMappings": [
+     {
+      "DeviceName": "/dev/sda1",
+      "Ebs": {
+       "DeleteOnTermination": true,
+       "VolumeSize": 20
+      }
+     }
+    ],
+    "IamInstanceProfile": "LabRole",
+    "ImageId": "ami-0a05aade45bada4cf",
+    "InstanceType": "t3.micro",
+    "KeyName": "polystudent-keypair",
+    "SecurityGroupIds": [
+     "sg-0f2bf60cfd9078d02"
+    ],
+    "SubnetId": "subnet-09e9badf0614da176",
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "tp4-PublicEC2AZ2"
+     }
+    ]
+   },
+   "Type": "AWS::EC2::Instance"
+  },
+  "PublicEC2AZ2NetworkPacketsInAlarm": {
+   "Properties": {
+    "AlarmDescription": "Alert when NetworkPacketsIn exceeds 1000 packets/sec (60000/min) on PublicEC2AZ2",
+    "ComparisonOperator": "GreaterThanThreshold",
+    "Dimensions": [
+     {
+      "Name": "InstanceId",
+      "Value": {
+       "Ref": "PublicEC2AZ2"
+      }
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "NetworkPacketsIn",
+    "Namespace": "AWS/EC2",
+    "Period": 60,
+    "Statistic": "Sum",
+    "Threshold": 60000.0
+   },
+   "Type": "AWS::CloudWatch::Alarm"
+  },
+  "PublicEC2AZ2NetworkPacketsOutAlarm": {
+   "Properties": {
+    "AlarmDescription": "Alert when NetworkPacketsOut exceeds 1000 packets/sec (60000/min) on PublicEC2AZ2",
+    "ComparisonOperator": "GreaterThanThreshold",
+    "Dimensions": [
+     {
+      "Name": "InstanceId",
+      "Value": {
+       "Ref": "PublicEC2AZ2"
+      }
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "NetworkPacketsOut",
+    "Namespace": "AWS/EC2",
+    "Period": 60,
+    "Statistic": "Sum",
+    "Threshold": 60000.0
+   },
+   "Type": "AWS::CloudWatch::Alarm"
+  }
+ }
+}

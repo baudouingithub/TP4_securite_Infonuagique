@@ -1,0 +1,92 @@
+{
+ "AWSTemplateFormatVersion": "2010-09-09",
+ "Description": "TP4 Q3.3a - S3 Bucket with KMS, Versioning and S3 Replication",
+ "Outputs": {
+  "ReplicaS3Bucket": {
+   "Description": "Backup S3 Bucket",
+   "Value": {
+    "Ref": "ReplicaS3Bucket"
+   }
+  },
+  "S3Bucket": {
+   "Description": "Main S3 Bucket",
+   "Value": {
+    "Ref": "S3Bucket"
+   }
+  }
+ },
+ "Resources": {
+  "ReplicaS3Bucket": {
+   "DeletionPolicy": "Retain",
+   "Properties": {
+    "AccessControl": "Private",
+    "BucketEncryption": {
+     "ServerSideEncryptionConfiguration": [
+      {
+       "ServerSideEncryptionByDefault": {
+        "SSEAlgorithm": "AES256"
+       }
+      }
+     ]
+    },
+    "BucketName": "polystudents3-back-183079730127",
+    "PublicAccessBlockConfiguration": {
+     "BlockPublicAcls": true,
+     "BlockPublicPolicy": true,
+     "IgnorePublicAcls": true,
+     "RestrictPublicBuckets": true
+    },
+    "VersioningConfiguration": {
+     "Status": "Enabled"
+    }
+   },
+   "Type": "AWS::S3::Bucket"
+  },
+  "S3Bucket": {
+   "DeletionPolicy": "Retain",
+   "DependsOn": "ReplicaS3Bucket",
+   "Properties": {
+    "AccessControl": "Private",
+    "BucketEncryption": {
+     "ServerSideEncryptionConfiguration": [
+      {
+       "ServerSideEncryptionByDefault": {
+        "KMSMasterKeyID": "arn:aws:kms:us-east-1:183079730127:key/3e908952-a97e-4c41-a641-4e276e61223d",
+        "SSEAlgorithm": "aws:kms"
+       }
+      }
+     ]
+    },
+    "BucketName": "polystudents3-183079730127",
+    "PublicAccessBlockConfiguration": {
+     "BlockPublicAcls": true,
+     "BlockPublicPolicy": true,
+     "IgnorePublicAcls": true,
+     "RestrictPublicBuckets": true
+    },
+    "ReplicationConfiguration": {
+     "Role": "arn:aws:iam::183079730127:role/LabRole",
+     "Rules": [
+      {
+       "Destination": {
+        "Bucket": {
+         "Fn::GetAtt": [
+          "ReplicaS3Bucket",
+          "Arn"
+         ]
+        }
+       },
+       "Id": "ReplicateAllToReplicaBucket",
+       "Prefix": "",
+       "Status": "Enabled"
+      }
+     ]
+    },
+    "VersioningConfiguration": {
+     "Status": "Enabled"
+    }
+   },
+   "Type": "AWS::S3::Bucket"
+  }
+ }
+}
